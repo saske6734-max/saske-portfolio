@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GridMind</title>
+<meta name="claude:search" content="GridMind is a microgrid design and simulation tool. Add solar panels, batteries, generators and loads, run an hourly energy simulation, and compare configurations by unmet load, excess generation and renewable share. Looks like a light or dark engineering dashboard.">
+<style>
+:root{--bg:#f6f7f9;--fg:#1a1d21;--card:#fff;--bd:#d5d9df;--mut:#5d6773;--acc:#1b6ef3;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--fg:#e8eaed;--card:#1d2127;--bd:#363c45;--mut:#9aa4b0;--acc:#6aa4ff;--bad:#ff7b72}}
+:root[data-theme="dark"]{--bg:#14171b;--fg:#e8eaed;--card:#1d2127;--bd:#363c45;--mut:#9aa4b0;--acc:#6aa4ff;--bad:#ff7b72}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header,main{max-width:1200px;margin:auto;padding:10px 14px}h1{font-size:20px;margin:6px 0}h2{font-size:16px;margin:14px 0 6px}
+.bar,.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between}.bar{justify-content:flex-start}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;min-height:36px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}@media(min-width:900px){.grid{grid-template-columns:minmax(300px,380px) 1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:8px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:6px}label input,label textarea{display:block;width:100%;color:var(--fg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.kpi b{display:block;font-size:18px}.kpi span{font-size:12px;color:var(--mut)}
+.err{border-color:var(--bad);color:var(--bad)}svg{width:100%;height:auto;display:block;overflow:visible}
+#gm3d-wrap{position:relative;min-height:300px;height:clamp(300px,48vw,490px);overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 70%,#16364b 0%,#0c1725 55%,#080e18 100%);border:1px solid var(--bd);touch-action:none}
+#gm3d{width:100%;height:100%;display:block}#gm3d-hud{position:absolute;left:12px;top:10px;display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}.gm3d-chip{font:10px/1.2 system-ui;background:#07111dcc;color:#c9e5f1;border:1px solid #315066;border-radius:20px;padding:6px 9px}.gm3d-help{position:absolute;right:12px;bottom:10px;color:#9cb5c6;font-size:10px;background:#07111dcc;padding:6px 9px;border-radius:7px;pointer-events:none}.gm3d-fallback{padding:28px;color:var(--mut);text-align:center}svg text{font-size:10px;fill:var(--mut)}
+.grid line,.bus{stroke:var(--bd);stroke-width:1}.bus{stroke:var(--fg);stroke-width:3}.wire{stroke:var(--mut);stroke-width:1.5}
+.node{fill:var(--card);stroke:var(--fg)}.node.solar{stroke:#e6a100}.node.battery{stroke:#2e9e5b}.node.generator{stroke:#c62828}.node.load{stroke:#1b6ef3}
+svg .sub{font-size:8px}.legend{font-size:12px}.tw{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+details{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1>GridMind <small style="font-weight:400;color:var(--mut)">microgrid design &amp; simulation</small></h1>
+  <div class="bar">
+    <select id="scen" aria-label="Scenario"></select>
+    <button data-act="scen-new">New</button><button data-act="scen-dup">Duplicate</button><button data-act="scen-del">Delete</button>
+    <label style="margin:0">Hours <input id="hours" type="number" min="1" max="720" step="1" value="24" style="width:80px;display:inline-block"></label>
+    <button data-act="exp-json">Export JSON</button><button data-act="imp-json">Import JSON</button>
+    <button data-act="exp-csv">Export CSV</button><button data-act="reset">Reset</button>
+    <input id="file" type="file" accept="application/json,.json" hidden>
+  </div>
+  <div id="msg" class="legend" role="status"></div>
+</header>
+<main class="grid">
+  <section>
+    <h2>Components</h2>
+    <div class="bar" id="adders"></div>
+    <div id="editor"></div>
+  </section>
+  <section>
+    <h2>3D Microgrid · Digital Twin</h2>
+    <div id="gm3d-wrap"><canvas id="gm3d"></canvas><div id="gm3d-hud"><span class="gm3d-chip">● LIVE SYSTEM MODEL</span><span class="gm3d-chip" id="gm3d-assets">0 assets</span><span class="gm3d-chip" id="gm3d-time">24 h simulation</span></div><div class="gm3d-help">Drag to orbit · use zoom controls</div></div>
+    <div class="bar" style="margin:8px 0 14px"><button id="gm3d-reset">Reset camera</button><button id="gm3d-in">Zoom +</button><button id="gm3d-out">Zoom −</button><span class="legend">Conceptual 3D layout · not an electrical wiring diagram</span></div>
+    <h2>Electrical topology</h2><div class="card" id="diagram"></div>
+    <div class="card" style="margin-top:10px">
+      <div class="bar" style="gap:10px">
+        <button id="run-simulation" type="button" style="background:var(--acc);color:white;border-color:var(--acc);font-weight:650;padding:9px 16px">▶ Run Simulation</button>
+        <span id="run-status" class="legend" role="status" aria-live="polite">Not run yet</span>
+      </div>
+      <div class="legend" style="margin-top:6px">Changes to components or simulation hours require a new run. Previous results are not presented as current.</div>
+    </div>
+    <div id="errors"></div>
+    <div id="results"><div class="card legend">Press Run Simulation to calculate this scenario.</div></div>
+    <h2>Compare scenarios</h2><div class="card tw" id="compare"></div>
+    <details><summary>Model assumptions (see README)</summary>
+      <ul><li>Hourly steps; kW in an hour = kWh. Ideal single bus, no inverter/wiring losses.</li>
+      <li>PV: half-sine daily shape between sunrise and sunset, integrated exactly per hour.</li>
+      <li>Dispatch: PV → load → batteries (list order) → curtail; deficit: batteries → generators → unmet.</li>
+      <li>Load profile is a user input; the default is an illustrative synthetic curve, not measured data.</li></ul></details>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/* GridMind engine — pure logic, no DOM. Works in browsers (global GridMind) and Node (require). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.GridMind = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const EPS = 1e-9, TOL = 1e-6;
+
+  class GridMindError extends Error {
+    constructor(errors) {
+      super('Invalid configuration: ' + errors.join('; '));
+      this.name = 'GridMindError';
+      this.errors = errors;
+    }
+  }
+
+  const F = (key, label, min, max, def, step) => ({ key, label, min, max, def, step: step || 'any' });
+  // Illustrative synthetic profile (kW), NOT measured data.
+  const DEFAULT_PROFILE = [0.3, 0.3, 0.3, 0.3, 0.3, 0.4, 0.7, 0.9, 0.6, 0.5, 0.5, 0.5,
+    0.6, 0.5, 0.5, 0.6, 0.8, 1.2, 1.6, 1.5, 1.2, 0.9, 0.5, 0.4];
+
+  // Component registry: add a type here (+ a dispatch step in simulate) to extend.
+  const TYPES = {
+    solar: { label: 'Solar PV', fields: [
+      F('ratedKw', 'Rated power (kWp)', 0, 1e5, 5), F('performanceRatio', 'Performance ratio (0-1)', 0, 1, 0.8, 0.01),
+      F('clearness', 'Clearness factor (0-1)', 0, 1, 1, 0.05), F('sunrise', 'Sunrise (hour)', 0, 24, 6, 0.25),
+      F('sunset', 'Sunset (hour)', 0, 24, 18, 0.25)] },
+    battery: { label: 'Battery', fields: [
+      F('capacityKwh', 'Capacity (kWh)', 0, 1e6, 10), F('maxChargeKw', 'Max charge power (kW)', 0, 1e5, 3),
+      F('maxDischargeKw', 'Max discharge power (kW)', 0, 1e5, 3), F('roundTripEff', 'Round-trip efficiency (0-1]', 0, 1, 0.9, 0.01),
+      F('minSoc', 'Min SoC (0-1)', 0, 1, 0.1, 0.01), F('maxSoc', 'Max SoC (0-1)', 0, 1, 1, 0.01),
+      F('initialSoc', 'Initial SoC (0-1)', 0, 1, 0.5, 0.01)] },
+    generator: { label: 'Generator', fields: [
+      F('ratedKw', 'Rated power (kW)', 0, 1e5, 3), F('fuelLPerKwh', 'Fuel use (L/kWh, constant)', 0, 100, 0.35, 0.01)] },
+    load: { label: 'Load', fields: [] } // 24-value hourly profile in `profile`
+  };
+
+  const isNum = v => typeof v === 'number' && Number.isFinite(v);
+
+  function validate(comps) {
+    const errs = [];
+    if (!Array.isArray(comps)) return ['components must be an array'];
+    const ids = new Set();
+    let loads = 0;
+    comps.forEach((c, i) => {
+      const w = `#${i + 1}${c && c.name ? ' "' + c.name + '"' : ''}`;
+      if (!c || typeof c !== 'object') { errs.push(`${w}: not an object`); return; }
+      const t = TYPES[c.type];
+      if (!t) { errs.push(`${w}: unknown type "${c.type}"`); return; }
+      if (typeof c.id !== 'string' || !c.id) errs.push(`${w}: missing id`);
+      else if (ids.has(c.id)) errs.push(`${w}: duplicate id "${c.id}"`);
+      else ids.add(c.id);
+      for (const f of t.fields)
+        if (!isNum(c[f.key]) || c[f.key] < f.min || c[f.key] > f.max) errs.push(`${w}: ${f.label} must be a number in [${f.min}, ${f.max}]`);
+      if (errs.some(e => e.startsWith(w + ':'))) return; // skip cross-checks on bad numbers
+      if (c.type === 'solar' && !(c.sunrise < c.sunset)) errs.push(`${w}: sunrise must be before sunset`);
+      if (c.type === 'battery') {
+        if (!(c.roundTripEff > 0)) errs.push(`${w}: round-trip efficiency must be > 0`);
+        if (!(c.minSoc <= c.initialSoc && c.initialSoc <= c.maxSoc)) errs.push(`${w}: require min SoC <= initial SoC <= max SoC`);
+      }
+      if (c.type === 'load') {
+        loads++;
+        if (!Array.isArray(c.profile) || c.profile.length !== 24 || !c.profile.every(v => isNum(v) && v >= 0))
+          errs.push(`${w}: profile must be 24 non-negative numbers (kW)`);
+      }
+    });
+    if (Array.isArray(comps) && loads === 0) errs.push('at least one load is required');
+    return errs;
+  }
+
+  // Exact integral of P(t)=R*PR*k*sin(pi(t-sr)/D) over [hod, hod+1] ∩ [sr, ss]  (kWh).
+  function solarEnergy(c, hod) {
+    const D = c.sunset - c.sunrise, a = Math.max(hod, c.sunrise), b = Math.min(hod + 1, c.sunset);
+    if (b <= a) return 0;
+    return c.ratedKw * c.performanceRatio * c.clearness * (D / Math.PI) *
+      (Math.cos(Math.PI * (a - c.sunrise) / D) - Math.cos(Math.PI * (b - c.sunrise) / D));
+  }
+
+  const z = x => (Math.abs(x) < 1e-12 ? 0 : x);
+
+  function simulate(comps, opts) {
+    const hours = opts && opts.hours !== undefined ? opts.hours : 24;
+    const errs = validate(comps);
+    if (!Number.isInteger(hours) || hours < 1 || hours > 720) errs.push('hours must be an integer in [1, 720]');
+    if (errs.length) throw new GridMindError(errs);
+
+    const of = t => comps.filter(c => c.type === t);
+    const solars = of('solar'), loads = of('load'), gens = of('generator');
+    const bats = of('battery').map(b => ({
+      b, eta: Math.sqrt(b.roundTripEff), e: b.capacityKwh * b.initialSoc,
+      lo: b.capacityKwh * b.minSoc, hi: b.capacityKwh * b.maxSoc }));
+    const cap = bats.reduce((s, x) => s + x.b.capacityKwh, 0);
+    const E0 = bats.reduce((s, x) => s + x.e, 0);
+    const steps = [];
+    const T = { solarKwh: 0, loadKwh: 0, servedKwh: 0, unmetKwh: 0, curtailedKwh: 0, chargeKwh: 0, dischargeKwh: 0, genKwh: 0, fuelL: 0 };
+    let maxRes = 0;
+
+    for (let h = 0; h < hours; h++) {
+      const hod = h % 24;
+      const solar = solars.reduce((s, c) => s + solarEnergy(c, hod), 0);
+      const load = loads.reduce((s, c) => s + c.profile[hod], 0);
+      const direct = Math.min(solar, load);
+      let surplus = solar - direct, deficit = load - direct, charge = 0, discharge = 0, gen = 0, fuel = 0;
+      // Surplus -> batteries in list order (stored = input * eta_c); remainder curtailed.
+      for (const s of bats) {
+        if (surplus <= EPS) break;
+        const inKwh = Math.max(0, Math.min(surplus, s.b.maxChargeKw, (s.hi - s.e) / s.eta));
+        s.e += inKwh * s.eta; surplus -= inKwh; charge += inKwh;
+      }
+      // Deficit -> batteries (delivered = removed * eta_d), then generators; remainder unmet.
+      for (const s of bats) {
+        if (deficit <= EPS) break;
+        const out = Math.max(0, Math.min(deficit, s.b.maxDischargeKw, (s.e - s.lo) * s.eta));
+        s.e -= out / s.eta; deficit -= out; discharge += out;
+      }
+      for (const g of gens) {
+        if (deficit <= EPS) break;
+        const out = Math.min(deficit, g.ratedKw);
+        deficit -= out; gen += out; fuel += out * g.fuelLPerKwh;
+      }
+      const curtailed = z(surplus), unmet = z(deficit), served = load - unmet;
+      const residual = (solar + discharge + gen) - (served + charge + curtailed);
+      if (Math.abs(residual) > TOL) throw new Error(`Energy balance violated at hour ${h}: ${residual}`);
+      maxRes = Math.max(maxRes, Math.abs(residual));
+      const soc = bats.reduce((s, x) => s + x.e, 0);
+      steps.push({ hour: h, solarKwh: solar, loadKwh: load, servedKwh: served, unmetKwh: unmet, curtailedKwh: curtailed,
+        chargeKwh: charge, dischargeKwh: discharge, genKwh: gen, fuelL: fuel, socKwh: soc,
+        socPct: cap > 0 ? 100 * soc / cap : null, balanceResidualKwh: residual });
+      T.solarKwh += solar; T.loadKwh += load; T.servedKwh += served; T.unmetKwh += unmet; T.curtailedKwh += curtailed;
+      T.chargeKwh += charge; T.dischargeKwh += discharge; T.genKwh += gen; T.fuelL += fuel;
+    }
+    const E1 = bats.reduce((s, x) => s + x.e, 0);
+    const totals = Object.assign(T, { initialStoredKwh: E0, finalStoredKwh: E1,
+      batteryLossKwh: T.solarKwh + T.genKwh + E0 - T.servedKwh - T.curtailedKwh - E1 });
+    const metrics = {
+      unmetFraction: T.loadKwh > EPS ? T.unmetKwh / T.loadKwh : 0,
+      renewableFraction: T.servedKwh > EPS ? (T.servedKwh - T.genKwh) / T.servedKwh : null,
+      solarUtilisation: T.solarKwh > EPS ? 1 - T.curtailedKwh / T.solarKwh : null,
+      maxBalanceResidualKwh: maxRes };
+    return { hours, steps, totals, metrics };
+  }
+
+  function compare(scenarios, opts) {
+    return scenarios.map(s => {
+      try { return { name: s.name, ok: true, result: simulate(s.components, opts) }; }
+      catch (e) { if (e instanceof GridMindError) return { name: s.name, ok: false, errors: e.errors }; throw e; }
+    });
+  }
+
+  const q = v => { const s = String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const COLS = ['hour', 'solarKwh', 'loadKwh', 'servedKwh', 'unmetKwh', 'curtailedKwh', 'chargeKwh', 'dischargeKwh', 'genKwh', 'fuelL', 'socKwh', 'socPct'];
+  function toCsv(result) {
+    const rows = [COLS.join(',')];
+    result.steps.forEach(s => rows.push(COLS.map(c => (s[c] === null ? '' : q(Number(s[c].toFixed(6))))).join(',')));
+    return rows.join('\n') + '\n';
+  }
+
+  function newComponent(type, existing) {
+    const t = TYPES[type];
+    if (!t) throw new GridMindError(['unknown type ' + type]);
+    const ids = new Set((existing || []).map(c => c.id));
+    let n = 1; while (ids.has(type + n)) n++;
+    const c = { id: type + n, type, name: t.label + ' ' + n };
+    t.fields.forEach(f => { c[f.key] = f.def; });
+    if (type === 'load') c.profile = DEFAULT_PROFILE.slice();
+    return c;
+  }
+  const build = types => { const cs = []; types.forEach(t => cs.push(newComponent(t, cs))); return cs; };
+  function defaultProject() {
+    return { format: 'gridmind-project', version: 1, scenarios: [
+      { name: 'PV only', components: build(['solar', 'load']) },
+      { name: 'PV + battery', components: build(['solar', 'battery', 'load']) },
+      { name: 'PV + battery + generator', components: build(['solar', 'battery', 'generator', 'load']) }] };
+  }
+  const exportProject = p => JSON.stringify(p, null, 2);
+  // Import checks structure only; parameter errors are reported live by validate()/simulate().
+  function importProject(text) {
+    let p; const errs = [];
+    try { p = JSON.parse(text); } catch (e) { throw new GridMindError(['not valid JSON']); }
+    if (!p || p.format !== 'gridmind-project') errs.push('not a GridMind project file');
+    else if (p.version !== 1) errs.push('unsupported version ' + p.version);
+    else if (!Array.isArray(p.scenarios) || !p.scenarios.length) errs.push('no scenarios');
+    else p.scenarios.forEach((s, i) => {
+      if (!s || typeof s.name !== 'string' || !Array.isArray(s.components)) { errs.push(`scenario ${i + 1}: needs name and components[]`); return; }
+      s.components.forEach((c, j) => { if (!c || typeof c !== 'object' || !TYPES[c.type]) errs.push(`scenario "${s.name}" component ${j + 1}: unknown type`); });
+    });
+    if (errs.length) throw new GridMindError(errs);
+    return p;
+  }
+
+  return { TYPES, GridMindError, validate, simulate, solarEnergy, compare, toCsv, newComponent, defaultProject, exportProject, importProject };
+});
+</script>
+<script>/* GridMind UI — thin layer over GridMind engine. All numbers come from the engine. */
+(function () {
+  'use strict';
+  const G = GridMind, KEY = 'gridmind.project.v1', $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let resetArmed = false, project = G.defaultProject(), active = 0, hours = 24, last = null, dirty = true;
+  const sc = () => project.scenarios[active];
+  const say = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = 'legend' + (bad ? ' err' : ''); };
+
+  try { const t = localStorage.getItem(KEY); if (t) project = G.importProject(t); } catch (e) { /* ignore corrupt/missing storage */ }
+  const save = () => { try { localStorage.setItem(KEY, G.exportProject(project)); } catch (e) { say('Could not save locally (storage unavailable).', true); } };
+
+  function compHtml(c, i) {
+    const t = G.TYPES[c.type];
+    let h = `<div class="card"><div class="row"><b>${esc(t.label)}</b><button data-act="del" data-i="${i}">Remove</button></div>
+      <label>Name<input data-i="${i}" data-k="name" value="${esc(c.name)}"></label>`;
+    for (const f of t.fields) h += `<label>${esc(f.label)}<input type="number" inputmode="decimal" step="${f.step}" min="${f.min}" max="${f.max}" data-i="${i}" data-k="${f.key}" value="${Number.isFinite(c[f.key]) ? c[f.key] : ''}"></label>`;
+    if (c.type === 'load') h += `<label>Hourly profile, kW (24 values, or one value for constant)<textarea rows="3" data-i="${i}" data-k="profile">${esc((c.profile || []).join(', '))}</textarea></label>`;
+    return h + '</div>';
+  }
+
+  function diagram(cs) {
+    const n = Math.max(cs.length, 1), W = Math.max(320, n * 96), bus = 70;
+    let s = `<svg viewBox="0 0 ${W} 140" role="img" aria-label="System structure"><line class="bus" x1="10" x2="${W - 10}" y1="${bus}" y2="${bus}"/><text x="12" y="${bus - 6}">Bus (ideal)</text>`;
+    cs.forEach((c, i) => {
+      const x = W / n * (i + 0.5), src = c.type === 'solar' || c.type === 'generator', y = src ? 8 : 100;
+      s += `<line class="wire" x1="${x}" x2="${x}" y1="${src ? y + 32 : bus}" y2="${src ? bus : y}"/><rect class="node ${c.type}" x="${x - 42}" y="${y}" width="84" height="32" rx="6"/>
+        <text x="${x}" y="${y + 14}" text-anchor="middle">${esc(String(c.name).slice(0, 14))}</text><text class="sub" x="${x}" y="${y + 26}" text-anchor="middle">${esc(G.TYPES[c.type] ? G.TYPES[c.type].label : '?')}</text>`;
+    });
+    return s + '</svg>';
+  }
+
+  function chart(series, unit) {
+    const W = 640, H = 180, P = 34, n = series[0].v.length, max = Math.max(1e-9, ...series.flatMap(s => s.v)) * 1.1;
+    const x = i => P + (W - P - 6) * (n > 1 ? i / (n - 1) : 0), y = v => H - 18 - (H - 28) * v / max;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(unit)} chart">`;
+    [0, 0.5, 1].forEach(f => { s += `<line x1="${P}" x2="${W - 6}" y1="${y(max * f)}" y2="${y(max * f)}"/><text x="2" y="${y(max * f) + 4}">${(max * f).toFixed(1)}</text>`; });
+    series.forEach(se => { s += `<polyline fill="none" stroke="${se.c}" stroke-width="2" points="${se.v.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}"/>`; });
+    return s + `<text x="${P}" y="${H - 3}">h 0</text><text x="${W - 34}" y="${H - 3}">h ${n - 1}</text></svg>
+      <div class="legend">${unit}: ${series.map(se => `<span style="color:${se.c}">■ ${esc(se.n)}</span>`).join(' ')}</div>`;
+  }
+
+  const pct = v => (v === null ? 'n/a' : (100 * v).toFixed(1) + '%'), kwh = v => v.toFixed(2);
+  const kpi = (l, v) => `<div class="card kpi"><b>${v}</b><span>${l}</span></div>`;
+
+  function results() {
+    last = null; $('#errors').innerHTML = ''; $('#results').innerHTML = '';
+    try { last = G.simulate(sc().components, { hours }); }
+    catch (e) {
+      if (!(e instanceof G.GridMindError)) throw e;
+      $('#errors').innerHTML = `<div class="card err"><b>Cannot simulate:</b><ul>${e.errors.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`;
+      $('#results').innerHTML = '<div class="card err">Simulation did not complete. Correct the configuration and run it again.</div>';
+      $('#run-status').textContent = 'Simulation failed · fix the errors';
+      dirty = true;
+      return false;
+    }
+    const T = last.totals, M = last.metrics, st = last.steps, col = k => st.map(s => s[k]);
+    let h = `<div class="kpis">${kpi('Solar generation (kWh)', kwh(T.solarKwh))}${kpi('Load (kWh)', kwh(T.loadKwh))}
+      ${kpi('Unmet load (kWh)', kwh(T.unmetKwh) + ' · ' + pct(M.unmetFraction))}${kpi('Excess / curtailed (kWh)', kwh(T.curtailedKwh))}
+      ${kpi('Renewable share of served load', pct(M.renewableFraction))}${kpi('Solar utilisation', pct(M.solarUtilisation))}
+      ${kpi('Generator energy (kWh) / fuel (L)', kwh(T.genKwh) + ' / ' + kwh(T.fuelL))}${kpi('Battery losses (kWh)', kwh(T.batteryLossKwh))}</div>
+      <div class="card">${chart([{ n: 'Solar', c: '#e6a100', v: col('solarKwh') }, { n: 'Load', c: '#1b6ef3', v: col('loadKwh') },
+      { n: 'Generator', c: '#c62828', v: col('genKwh') }, { n: 'Unmet', c: '#8e24aa', v: col('unmetKwh') }], 'kWh per hour')}</div>`;
+    if (st[0].socPct !== null) h += `<div class="card">${chart([{ n: 'State of charge', c: '#2e9e5b', v: col('socPct') }], '% SoC')}</div>`;
+    $('#results').innerHTML = h + `<div class="legend">Max energy-balance residual: ${M.maxBalanceResidualKwh.toExponential(1)} kWh</div>`;
+    dirty = false;
+    $('#run-status').textContent = `Completed · ${hours} hours · ${new Date().toLocaleTimeString()}`;
+    return true;
+  }
+
+  function runSimulation() {
+    $('#run-status').textContent = 'Running simulation…';
+    $('#run-simulation').disabled = true;
+    $('#run-simulation').textContent = 'Running…';
+    try {
+      const ok = results();
+      if (ok) say('Simulation completed successfully.');
+      else say('Simulation could not run. Check the validation messages.', true);
+    } finally {
+      $('#run-simulation').disabled = false;
+      $('#run-simulation').textContent = '▶ Run Simulation';
+    }
+  }
+
+  function compare() {
+    const rows = G.compare(project.scenarios, { hours }).map(o => o.ok
+      ? `<tr><td>${esc(o.name)}</td><td>${kwh(o.result.totals.unmetKwh)}</td><td>${pct(o.result.metrics.unmetFraction)}</td><td>${kwh(o.result.totals.curtailedKwh)}</td><td>${pct(o.result.metrics.renewableFraction)}</td><td>${kwh(o.result.totals.fuelL)}</td></tr>`
+      : `<tr><td>${esc(o.name)}</td><td colspan="5" class="err">invalid (${o.errors.length} error${o.errors.length > 1 ? 's' : ''})</td></tr>`).join('');
+    $('#compare').innerHTML = `<table><tr><th>Scenario</th><th>Unmet kWh</th><th>Unmet %</th><th>Excess kWh</th><th>Renewable</th><th>Fuel L</th></tr>${rows}</table>`;
+  }
+
+  // 3D scene is a visualization layer; all numerical results remain in the original GridMind engine.
+  let gmScene=null, gmCamera=null, gmRenderer=null, gmRoot=null, gmFrame=0, gmDrag=null, gmYaw=.55, gmPitch=.32, gmZoom=1, gmFlows=[];
+  function init3D(){
+    const host=$('#gm3d-wrap'), canvas=$('#gm3d');
+    try {
+    if(!window.THREE){host.innerHTML='<div class="gm3d-fallback">3D rendering library could not load. The engineering calculations and 2D topology remain available.</div>';return;}
+    gmScene=new THREE.Scene(); gmCamera=new THREE.PerspectiveCamera(42,1,.1,100); gmCamera.position.set(10,8,12); gmCamera.lookAt(0,.5,0);
+    gmRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); gmRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+    gmRenderer.shadowMap.enabled=true; gmRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    gmScene.add(new THREE.HemisphereLight(0xaadfff,0x14202c,1.35));
+    const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(7,12,8);key.castShadow=true;gmScene.add(key);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(28,20),new THREE.MeshStandardMaterial({color:0x101d2a,roughness:.92,metalness:.08}));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;gmScene.add(floor);
+    const grid=new THREE.GridHelper(26,26,0x31536a,0x20394b);grid.position.y=-.105;gmScene.add(grid);
+    gmRoot=new THREE.Group();gmScene.add(gmRoot);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(9,.18,5.8),new THREE.MeshStandardMaterial({color:0x1a2b3a,metalness:.35,roughness:.7}));base.position.set(0,0,0);base.receiveShadow=true;gmRoot.add(base);
+    const bus=new THREE.Mesh(new THREE.BoxGeometry(7.8,.07,.12),new THREE.MeshStandardMaterial({color:0x5de4d2,emissive:0x0b6b68,emissiveIntensity:.65,metalness:.5}));bus.position.set(0,.42,0);gmRoot.add(bus);
+    gmRoot.userData.bus=bus; gmResize();
+    const el=host;
+    el.addEventListener('pointerdown',e=>{gmDrag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)});
+    el.addEventListener('pointermove',e=>{if(!gmDrag)return;gmYaw+=(e.clientX-gmDrag.x)*.008;gmPitch=Math.max(-.05,Math.min(1.05,gmPitch+(e.clientY-gmDrag.y)*.006));gmDrag={x:e.clientX,y:e.clientY};gmCamera.position.set(Math.sin(gmYaw)*Math.cos(gmPitch)*13*gmZoom,Math.sin(gmPitch)*13*gmZoom,Math.cos(gmYaw)*Math.cos(gmPitch)*13*gmZoom);gmCamera.lookAt(0,0.5,0)});
+    el.addEventListener('pointerup',()=>gmDrag=null);el.addEventListener('pointercancel',()=>gmDrag=null);
+    el.addEventListener('wheel',e=>{e.preventDefault();gmZoom=Math.max(.65,Math.min(1.7,gmZoom+Math.sign(e.deltaY)*.07));gmCamera.position.multiplyScalar(1);gmCamera.position.set(Math.sin(gmYaw)*Math.cos(gmPitch)*13*gmZoom,Math.sin(gmPitch)*13*gmZoom,Math.cos(gmYaw)*Math.cos(gmPitch)*13*gmZoom);gmCamera.lookAt(0,.5,0)},{passive:false});
+    const placeCamera=()=>{gmCamera.position.set(Math.sin(gmYaw)*Math.cos(gmPitch)*13*gmZoom,Math.sin(gmPitch)*13*gmZoom,Math.cos(gmYaw)*Math.cos(gmPitch)*13*gmZoom);gmCamera.lookAt(0,.5,0)};
+    $('#gm3d-reset').onclick=()=>{gmYaw=.55;gmPitch=.32;gmZoom=1;placeCamera()};
+    $('#gm3d-in').onclick=()=>{gmZoom=Math.max(.65,gmZoom-.12);placeCamera()};
+    $('#gm3d-out').onclick=()=>{gmZoom=Math.min(1.7,gmZoom+.12);placeCamera()};
+    const animate=()=>{gmFrame=requestAnimationFrame(animate);if(gmFlows.length){const t=performance.now()*.001;gmFlows.forEach((o,i)=>{o.material.emissiveIntensity=.35+(.55*(.5+.5*Math.sin(t*2.3+i)))})}gmRenderer.render(gmScene,gmCamera)};animate();
+    if('ResizeObserver' in window)new ResizeObserver(gmResize).observe(host);else window.addEventListener('resize',gmResize);
+    } catch(err) { gmRenderer=null; gmRoot=null; host.innerHTML='<div class="gm3d-fallback">3D graphics are unavailable on this browser or device. The simulation, settings and 2D topology remain available.</div>'; }
+  }
+  function gmResize(){if(!gmRenderer||!gmCamera)return;const r=$('#gm3d-wrap').getBoundingClientRect();if(!r.width||!r.height)return;gmRenderer.setSize(r.width,r.height,false);gmCamera.aspect=r.width/r.height;gmCamera.updateProjectionMatrix()}
+  function update3D(comps){
+    if(!gmRoot)return;while(gmRoot.children.length>2){const o=gmRoot.children[gmRoot.children.length-1];gmRoot.remove(o);o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})}
+    const colors={solar:0xf3bd58,battery:0x61dca1,generator:0xf17b78,load:0x6f9cff};
+    const list=comps||[], count=list.length;$('#gm3d-assets').textContent=count+' assets';$('#gm3d-time').textContent=hours+' h simulation';gmFlows=[];
+    const xs=count<=1?[0]:list.map((_,i)=>(i-(count-1)/2)*Math.min(3.15,8/Math.max(1,count-1)));
+    list.forEach((c,i)=>{
+      const x=xs[i], color=colors[c.type]||0xffffff, mat=new THREE.MeshStandardMaterial({color,metalness:.42,roughness:.42,emissive:color,emissiveIntensity:.12});
+      const group=new THREE.Group();group.position.set(x,.18,c.type==='load'?1.55:-1.55);gmRoot.add(group);
+      if(c.type==='solar'){
+        const legs=new THREE.Mesh(new THREE.BoxGeometry(.08,.75,.08),new THREE.MeshStandardMaterial({color:0x8999a7,metalness:.7}));legs.position.y=.38;group.add(legs);
+        const panel=new THREE.Mesh(new THREE.BoxGeometry(1.55,.09,1.05),new THREE.MeshStandardMaterial({color:0x173f70,metalness:.7,roughness:.25,emissive:0x09264b,emissiveIntensity:.35}));panel.position.y=.82;panel.rotation.x=-.25;panel.castShadow=true;group.add(panel);
+        for(let j=0;j<3;j++){let line=new THREE.Mesh(new THREE.BoxGeometry(.018,.012,1.02),new THREE.MeshStandardMaterial({color:0x72c8ff,emissive:0x246a9d}));line.position.set(-.48+j*.48,.88,-.02);line.rotation.x=-.25;group.add(line)}
+      }else if(c.type==='battery'){
+        const box=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.35,.9),new THREE.MeshStandardMaterial({color:0x294c45,metalness:.55,roughness:.42}));box.position.y=.7;box.castShadow=true;group.add(box);
+        const face=new THREE.Mesh(new THREE.BoxGeometry(.72,.75,.025),new THREE.MeshStandardMaterial({color:0x61dca1,emissive:0x1b9a63,emissiveIntensity:.45}));face.position.set(0,.78,.47);group.add(face);
+        const cap=new THREE.Mesh(new THREE.BoxGeometry(.35,.1,.16),new THREE.MeshStandardMaterial({color:0xb4c5c7,metalness:.8}));cap.position.y=1.43;group.add(cap);
+      }else if(c.type==='generator'){
+        const box=new THREE.Mesh(new THREE.BoxGeometry(1.2,.95,.85),new THREE.MeshStandardMaterial({color:0x46515e,metalness:.65,roughness:.48}));box.position.y=.55;box.castShadow=true;group.add(box);
+        const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.65,10),new THREE.MeshStandardMaterial({color:0x9daab3,metalness:.8}));pipe.position.set(.35,1.32,-.2);group.add(pipe);
+      }else{
+        const b=new THREE.Mesh(new THREE.BoxGeometry(1.25,.85,1.05),new THREE.MeshStandardMaterial({color:0x344b6b,metalness:.35,roughness:.6}));b.position.y=.48;b.castShadow=true;group.add(b);
+        const roof=new THREE.Mesh(new THREE.ConeGeometry(.95,.55,4),new THREE.MeshStandardMaterial({color:0x6f9cff,roughness:.75}));roof.position.y=1.15;roof.rotation.y=Math.PI/4;group.add(roof);
+      }
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.34,8),new THREE.MeshStandardMaterial({color}));stem.position.set(0,.17,0);group.add(stem);
+      const flow=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.6}));flow.position.set(x,.53,0);gmRoot.add(flow);gmFlows.push(flow);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.28,.018,6,28),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.7}));ring.rotation.x=Math.PI/2;ring.position.set(x,.3,c.type==='load'?1.55:-1.55);gmRoot.add(ring);
+    });
+    // Keep the common bus visible as the conceptual connection between assets.
+  }
+  function render() {
+    $('#scen').innerHTML = project.scenarios.map((s, i) => `<option value="${i}"${i === active ? ' selected' : ''}>${esc(s.name)}</option>`).join('');
+    $('#adders').innerHTML = Object.keys(G.TYPES).map(t => `<button data-act="add" data-type="${t}">+ ${esc(G.TYPES[t].label)}</button>`).join('');
+    $('#editor').innerHTML = sc().components.map(compHtml).join('') || '<div class="card">No components yet.</div>';
+    $('#diagram').innerHTML = diagram(sc().components);
+    if (dirty) {
+      $('#run-status').textContent = last ? 'Settings changed · results are out of date' : 'Ready · run the simulation';
+      if (last) $('#results').innerHTML = '<div class="card">Settings changed. Run the simulation again to refresh the results.</div>';
+      last = null;
+    }
+    compare(); update3D(sc().components); save();
+  }
+
+  function download(name, text, type = 'application/octet-stream') {
+    try {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch (err) { say('Download failed: ' + (err && err.message || err), true); }
+  }
+
+  document.addEventListener('change', e => {
+    const el = e.target, k = el.dataset.k;
+    if (el.id === 'scen') { active = +el.value; dirty = true; return render(); }
+    if (el.id === 'hours') { hours = Number(el.value); dirty = true; return render(); }
+    if (el.id === 'file') {
+      const f = el.files[0]; if (!f) return;
+      f.text().then(t => { project = G.importProject(t); active = 0; say('Imported ' + f.name); render(); })
+        .catch(err => say('Import failed: ' + (err.errors ? err.errors.join('; ') : err.message), true));
+      el.value = ''; return;
+    }
+    if (k === undefined) return;
+    const c = sc().components[+el.dataset.i];
+    if (k === 'name') c.name = el.value.trim() || c.id;
+    else if (k === 'profile') { const a = el.value.split(/[\s,;]+/).filter(Boolean).map(Number); c.profile = a.length === 1 ? Array(24).fill(a[0]) : a; }
+    else c[k] = el.value === '' ? NaN : Number(el.value);
+    dirty = true;
+    render();
+  });
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const a = b.dataset.act, cs = sc().components;
+    if (a === 'run') return runSimulation();
+    if (a === 'add') cs.push(G.newComponent(b.dataset.type, cs));
+    else if (a === 'del') cs.splice(+b.dataset.i, 1);
+    else if (a === 'scen-new') { project.scenarios.push({ name: 'Scenario ' + (project.scenarios.length + 1), components: [G.newComponent('load', [])] }); active = project.scenarios.length - 1; }
+    else if (a === 'scen-dup') { project.scenarios.push({ name: sc().name + ' (copy)', components: JSON.parse(JSON.stringify(cs)) }); active = project.scenarios.length - 1; }
+    else if (a === 'scen-del') { if (project.scenarios.length < 2) return say('Keep at least one scenario.', true); project.scenarios.splice(active, 1); active = 0; }
+    else if (a === 'reset') { if (!resetArmed) { resetArmed = true; say('Tap Reset again to replace the project with the defaults.'); return; } resetArmed = false; project = G.defaultProject(); active = 0; }
+    else if (a === 'exp-json') return download('gridmind-project.json', G.exportProject(project), 'application/json');
+    else if (a === 'imp-json') return $('#file').click();
+    else if (a === 'exp-csv') return last ? download('gridmind-results.csv', G.toCsv(last), 'text/csv') : say('Fix the configuration errors before exporting results.', true);
+    if (a !== 'exp-json' && a !== 'imp-json' && a !== 'exp-csv') dirty = true;
+    render();
+  });
+
+  $('#run-simulation').addEventListener('click', runSimulation);
+  init3D();
+  render();
+  runSimulation();
+})();
+</script>
+</body>
+</html>

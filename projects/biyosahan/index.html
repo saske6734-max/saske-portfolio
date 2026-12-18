@@ -4,9 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a2a">
 <title>BiyoSahan — Water Resilience Lab</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 :root{--ink:#102a2a;--muted:#657575;--paper:#f5f6f1;--card:#fff;--line:#e2e8e1;--blue:#147d83;--blue2:#dff1ee;--sand:#e6b86a;--red:#b84d3d;--green:#2d7860;--shadow:0 16px 45px #183b3210}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:#102a2a;color:#eaf1eb;padding:26px 18px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;gap:12px;align-items:center;padding:0 8px}.mark{width:39px;height:39px;border-radius:13px;background:#b8ddd2;color:#123c3a;display:grid;place-items:center;font-size:22px;font-weight:800}.brand b{display:block;font-size:17px;letter-spacing:-.4px}.brand small{color:#9fb6ad;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}.navlabel{font-size:10px;color:#86a39a;letter-spacing:1.6px;text-transform:uppercase;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#b9c9c2;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#214342;color:white}.nav .ico{width:20px;text-align:center;font-size:17px}.side-note{margin-top:auto;border:1px solid #31524d;border-radius:14px;padding:14px;color:#c2d2ca;font-size:12px}.side-note strong{color:#f3d59b;display:block;margin-bottom:5px}.main{min-width:0}.top{height:76px;padding:0 38px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#f8f9f5}.crumb{color:var(--muted);font-size:13px}.topright{display:flex;gap:10px;align-items:center}.lang,.ghost,.primary,.danger{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:9px 13px;font-weight:650;font-size:13px}.primary{background:var(--ink);border-color:var(--ink);color:white}.primary:hover{background:#1e4945}.ghost:hover,.lang:hover{border-color:#91b7ad}.content{max-width:1240px;margin:auto;padding:34px 38px 60px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}.heading{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:25px}.heading h1{font-size:clamp(27px,3vw,39px);letter-spacing:-1.7px;line-height:1.1;margin:7px 0}.heading p{color:var(--muted);margin:7px 0 0;max-width:650px}.actions{display:flex;gap:9px;flex-wrap:wrap}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow)}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-icon{width:31px;height:31px;border-radius:10px;background:var(--blue2);display:grid;place-items:center}.metric{font-size:31px;font-weight:760;letter-spacing:-1.4px;margin:11px 0 2px}.hint{font-size:11px;color:var(--muted)}.layout{grid-template-columns:1.5fr 1fr}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-head h2{font-size:16px;margin:0;letter-spacing:-.3px}.section-head span{font-size:11px;color:var(--muted)}.mapbox{background:#e9efdf;border-radius:12px;overflow:hidden;min-height:300px;position:relative}.mapbox svg{width:100%;height:300px;display:block}.map-label{position:absolute;left:13px;top:12px;background:#ffffffdc;padding:6px 9px;border-radius:7px;font-size:10px;color:#53665e}.point{cursor:pointer}.point circle{stroke:white;stroke-width:3}.point text{font-size:10px;fill:#28443b;font-weight:700}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.feed{display:grid;gap:12px}.feedrow{display:flex;gap:11px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--line)}.feedrow:last-child{border:0;padding:0}.feedicon{width:32px;height:32px;border-radius:10px;background:#f1f4ed;display:grid;place-items:center}.feedrow b{display:block;font-size:13px}.feedrow small{color:var(--muted);font-size:11px}.pill{display:inline-flex;align-items:center;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:750}.operational{background:#e4f3e9;color:#28724f}.attention{background:#fff1d8;color:#91601c}.unavailable{background:#f9e6e1;color:#a44235}.demo{background:#fff3dc;color:#87601c;border:1px solid #efdbb6;padding:11px 14px;border-radius:10px;font-size:12px;margin:18px 0}.demo b{margin-right:5px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:11px;border-bottom:1px solid var(--line)}.table td{padding:13px 11px;border-bottom:1px solid #edf0eb}.table tr:last-child td{border:0}.table td b{display:block}.table td small{color:var(--muted)}.mini{border:0;background:#edf4f0;border-radius:7px;padding:6px 9px;color:#24524a;font-size:11px;font-weight:700}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:750;color:#52645e}.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #147d8318}.field textarea{min-height:75px;resize:vertical}.rowbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}.danger{color:var(--red)}.hidden{display:none!important}.view{display:none}.view.active{display:block}.two{grid-template-columns:1fr 1fr}.result{background:#e9f3ef;border-radius:12px;padding:16px;margin-top:15px}.result strong{font-size:28px;letter-spacing:-1px;display:block}.bar{height:9px;background:#e8eee8;border-radius:20px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--blue);border-radius:20px}.range{width:100%;accent-color:var(--blue)}.priorityrow{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.rank{width:29px;height:29px;border-radius:9px;background:#edf3ef;display:grid;place-items:center;font-weight:800}.score{font-weight:800;color:var(--blue)}.explain{font-size:11px;color:var(--muted)}.empty{text-align:center;padding:35px;color:var(--muted)}.footer{margin-top:35px;color:#83918b;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.modalback{position:fixed;inset:0;background:#102a2a77;display:none;place-items:center;padding:15px;z-index:10}.modalback.open{display:grid}.modal{background:white;border-radius:17px;padding:23px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 25px 80px #0003}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modalhead h2{margin:0;font-size:20px}.close{border:0;background:#eff3ef;border-radius:8px;width:32px;height:32px}.toast{position:fixed;bottom:22px;right:22px;background:#102a2a;color:white;padding:12px 17px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:none}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:#102a2a;color:#eaf1eb;padding:26px 18px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;gap:12px;align-items:center;padding:0 8px}.mark{width:39px;height:39px;border-radius:13px;background:#b8ddd2;color:#123c3a;display:grid;place-items:center;font-size:22px;font-weight:800}.brand b{display:block;font-size:17px;letter-spacing:-.4px}.brand small{color:#9fb6ad;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}.navlabel{font-size:10px;color:#86a39a;letter-spacing:1.6px;text-transform:uppercase;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#b9c9c2;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#214342;color:white}.nav .ico{width:20px;text-align:center;font-size:17px}.side-note{margin-top:auto;border:1px solid #31524d;border-radius:14px;padding:14px;color:#c2d2ca;font-size:12px}.side-note strong{color:#f3d59b;display:block;margin-bottom:5px}.main{min-width:0}.top{height:76px;padding:0 38px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#f8f9f5}.crumb{color:var(--muted);font-size:13px}.topright{display:flex;gap:10px;align-items:center}.lang,.ghost,.primary,.danger{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:9px 13px;font-weight:650;font-size:13px}.primary{background:var(--ink);border-color:var(--ink);color:white}.primary:hover{background:#1e4945}.ghost:hover,.lang:hover{border-color:#91b7ad}.content{max-width:1240px;margin:auto;padding:34px 38px 60px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}.heading{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:25px}.heading h1{font-size:clamp(27px,3vw,39px);letter-spacing:-1.7px;line-height:1.1;margin:7px 0}.heading p{color:var(--muted);margin:7px 0 0;max-width:650px}.actions{display:flex;gap:9px;flex-wrap:wrap}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow)}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-icon{width:31px;height:31px;border-radius:10px;background:var(--blue2);display:grid;place-items:center}.metric{font-size:31px;font-weight:760;letter-spacing:-1.4px;margin:11px 0 2px}.hint{font-size:11px;color:var(--muted)}.layout{grid-template-columns:1.5fr 1fr}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-head h2{font-size:16px;margin:0;letter-spacing:-.3px}.section-head span{font-size:11px;color:var(--muted)}.mapbox{background:#e9efdf;border-radius:12px;overflow:hidden;min-height:340px;position:relative}.mapbox #waterMap{width:100%;height:340px;z-index:1}.map-note{position:absolute;z-index:500;left:12px;bottom:12px;background:#ffffffed;padding:7px 10px;border-radius:7px;font-size:10px;color:#53665e;box-shadow:0 1px 5px #0002}.map-label{position:absolute;left:13px;top:12px;background:#ffffffdc;padding:6px 9px;border-radius:7px;font-size:10px;color:#53665e}.point{cursor:pointer}.point circle{stroke:white;stroke-width:3}.point text{font-size:10px;fill:#28443b;font-weight:700}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.feed{display:grid;gap:12px}.feedrow{display:flex;gap:11px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--line)}.feedrow:last-child{border:0;padding:0}.feedicon{width:32px;height:32px;border-radius:10px;background:#f1f4ed;display:grid;place-items:center}.feedrow b{display:block;font-size:13px}.feedrow small{color:var(--muted);font-size:11px}.pill{display:inline-flex;align-items:center;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:750}.operational{background:#e4f3e9;color:#28724f}.attention{background:#fff1d8;color:#91601c}.unavailable{background:#f9e6e1;color:#a44235}.demo{background:#fff3dc;color:#87601c;border:1px solid #efdbb6;padding:11px 14px;border-radius:10px;font-size:12px;margin:18px 0}.demo b{margin-right:5px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:11px;border-bottom:1px solid var(--line)}.table td{padding:13px 11px;border-bottom:1px solid #edf0eb}.table tr:last-child td{border:0}.table td b{display:block}.table td small{color:var(--muted)}.mini{border:0;background:#edf4f0;border-radius:7px;padding:6px 9px;color:#24524a;font-size:11px;font-weight:700}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:750;color:#52645e}.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #147d8318}.field textarea{min-height:75px;resize:vertical}.rowbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}.danger{color:var(--red)}.hidden{display:none!important}.view{display:none}.view.active{display:block}.two{grid-template-columns:1fr 1fr}.result{background:#e9f3ef;border-radius:12px;padding:16px;margin-top:15px}.result strong{font-size:28px;letter-spacing:-1px;display:block}.bar{height:9px;background:#e8eee8;border-radius:20px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--blue);border-radius:20px}.range{width:100%;accent-color:var(--blue)}.priorityrow{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.rank{width:29px;height:29px;border-radius:9px;background:#edf3ef;display:grid;place-items:center;font-weight:800}.score{font-weight:800;color:var(--blue)}.explain{font-size:11px;color:var(--muted)}.empty{text-align:center;padding:35px;color:var(--muted)}.footer{margin-top:35px;color:#83918b;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.modalback{position:fixed;inset:0;background:#102a2a77;display:none;place-items:center;padding:15px;z-index:10}.modalback.open{display:grid}.modal{background:white;border-radius:17px;padding:23px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 25px 80px #0003}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modalhead h2{margin:0;font-size:20px}.close{border:0;background:#eff3ef;border-radius:8px;width:32px;height:32px}.toast{position:fixed;bottom:22px;right:22px;background:#102a2a;color:white;padding:12px 17px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:none}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.side{padding:13px 16px;gap:12px}.brand{padding:0}.navlabel,.side-note{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.top{height:58px;padding:0 18px}.content{padding:25px 18px 45px}.stats{grid-template-columns:repeat(2,1fr)}.layout,.two{grid-template-columns:1fr}}
 @media(max-width:520px){.heading{display:block}.heading .actions{margin-top:17px}.stats{gap:9px}.card{padding:14px}.metric{font-size:26px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.topright .crumb{display:none}.table{min-width:620px}}
 </style>
@@ -38,13 +39,9 @@
  </div>
  <div class="grid layout">
   <div class="card"><div class="section-head"><h2 data-en="Water-point landscape" data-so="Muuqaalka goobaha biyaha">Water-point landscape</h2><span>SCHEMATIC VIEW</span></div>
-   <div class="mapbox"><div class="map-label">Illustrative layout · not a navigational map</div>
-    <svg viewBox="0 0 620 300" role="img" aria-label="Schematic illustration of Somaliland with sample water point markers">
-     <path d="M62 83 L125 48 203 58 264 31 337 52 390 38 453 67 528 81 574 127 548 176 487 190 439 228 370 216 313 244 245 225 192 243 133 208 86 173 48 126Z" fill="#d6e2ce" stroke="#a7bba9" stroke-width="2"/>
-     <path d="M95 102 Q160 130 218 95 T342 104 T520 117 M124 184 Q210 148 292 177 T465 169" fill="none" stroke="#bdcdbb" stroke-width="1.5" stroke-dasharray="4 6"/>
-     <text x="250" y="145" fill="#7c9687" font-size="15" font-weight="700" letter-spacing="3">SOMALILAND</text>
-     <g id="mapPoints"></g>
-    </svg>
+   <div class="mapbox">
+    <div id="waterMap" role="application" aria-label="Interactive OpenStreetMap showing illustrative water-point areas"></div>
+    <div class="map-note">Demo markers show approximate town areas, not verified water-point coordinates.</div>
    </div><div class="legend"><span><i class="dot" style="background:#2d8765"></i>Operational</span><span><i class="dot" style="background:#d69b3d"></i>Needs attention</span><span><i class="dot" style="background:#bd594a"></i>Unavailable</span></div>
   </div>
   <div class="card"><div class="section-head"><h2 data-en="Follow-up signals" data-so="Calaamadaha dabagalka">Follow-up signals</h2><span>LIVE FROM YOUR RECORDS</span></div><div class="feed" id="signals"></div></div>
@@ -98,6 +95,7 @@
  <div class="field full"><label for="notes">Field notes</label><textarea id="notes" maxlength="400" placeholder="What was observed? Who reported it?"></textarea></div>
  </div><div class="rowbtn"><button type="button" class="ghost" id="cancelModal">Cancel</button><button class="primary" type="submit">Save record</button></div></form></div></div>
 <div class="toast" id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const KEY='biyosahan.records.v1';
 const seed=[
@@ -130,9 +128,66 @@ function renderSignals(){
  let sorted=[...records].sort((a,b)=>score(b)-score(a)).slice(0,4);
  $('signals').innerHTML=sorted.length?sorted.map(r=>`<div class="feedrow"><div class="feedicon">${r.status==='Unavailable'?'!':r.status==='Needs attention'?'◷':'✓'}</div><div><b>${esc(r.name)}</b><small>${esc(r.region)} · ${daysSince(r.checked)} days since check · ${esc(r.status)}</small></div></div>`).join(''):'<div class="empty">No records yet.</div>';
 }
+let waterMap=null,waterMarkers=null;
+
+const regionCenters={
+ 'Maroodi Jeex':[9.56,44.06],
+ 'Togdheer':[9.52,45.53],
+ 'Awdal':[9.94,43.18],
+ 'Sanaag':[10.62,47.37],
+ 'Sool':[8.48,47.36]
+};
+
+function initWaterMap(){
+ if(!window.L||waterMap)return;
+
+ waterMap=L.map('waterMap',{
+  scrollWheelZoom:false
+ }).setView([9.7,45.0],6);
+
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+ }).addTo(waterMap);
+
+ waterMarkers=L.layerGroup().addTo(waterMap);
+}
+
 function renderMap(){
- const colors={'Operational':'#2d8765','Needs attention':'#d69b3d','Unavailable':'#bd594a'};
- $('mapPoints').innerHTML=records.map((r,i)=>{let x=Number.isFinite(+r.x)?r.x:100+(i*71)%420,y=Number.isFinite(+r.y)?r.y:80+(i*43)%140;return `<g class="point" tabindex="0" role="button" aria-label="${esc(r.name)}" onclick="toast('${esc(r.name)} — ${esc(r.status)}')"><circle cx="${x}" cy="${y}" r="8" fill="${colors[r.status]||'#147d83'}"/><circle cx="${x}" cy="${y}" r="14" fill="none" stroke="${colors[r.status]||'#147d83'}" opacity=".25"/></g>`}).join('');
+ if(!window.L)return;
+
+ initWaterMap();
+ if(!waterMap)return;
+
+ waterMarkers.clearLayers();
+
+ const colors={
+  'Operational':'#2d8765',
+  'Needs attention':'#d69b3d',
+  'Unavailable':'#bd594a'
+ };
+
+ records.forEach(r=>{
+  const center=regionCenters[r.region];
+  if(!center)return;
+
+  const marker=L.circleMarker(center,{
+   radius:8,
+   color:'#fff',
+   weight:2,
+   fillColor:colors[r.status]||'#147d83',
+   fillOpacity:.95
+  }).addTo(waterMarkers);
+
+  marker.bindPopup(
+   '<strong>'+esc(r.name)+'</strong><br>'+
+   esc(r.region)+'<br>'+
+   badge(r.status)+'<br>'+
+   '<small>Approximate region marker only — not a verified water-point location.</small>'
+  );
+ });
+
+ setTimeout(()=>waterMap.invalidateSize(),80);
 }
 function score(r){
  const status={'Operational':10,'Needs attention':65,'Unavailable':100}[r.status]||0;

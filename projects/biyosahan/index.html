@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a2a">
+<title>BiyoSahan — Water Resilience Lab</title>
+<style>
+:root{--ink:#102a2a;--muted:#657575;--paper:#f5f6f1;--card:#fff;--line:#e2e8e1;--blue:#147d83;--blue2:#dff1ee;--sand:#e6b86a;--red:#b84d3d;--green:#2d7860;--shadow:0 16px 45px #183b3210}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:#102a2a;color:#eaf1eb;padding:26px 18px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;gap:12px;align-items:center;padding:0 8px}.mark{width:39px;height:39px;border-radius:13px;background:#b8ddd2;color:#123c3a;display:grid;place-items:center;font-size:22px;font-weight:800}.brand b{display:block;font-size:17px;letter-spacing:-.4px}.brand small{color:#9fb6ad;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}.navlabel{font-size:10px;color:#86a39a;letter-spacing:1.6px;text-transform:uppercase;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#b9c9c2;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#214342;color:white}.nav .ico{width:20px;text-align:center;font-size:17px}.side-note{margin-top:auto;border:1px solid #31524d;border-radius:14px;padding:14px;color:#c2d2ca;font-size:12px}.side-note strong{color:#f3d59b;display:block;margin-bottom:5px}.main{min-width:0}.top{height:76px;padding:0 38px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#f8f9f5}.crumb{color:var(--muted);font-size:13px}.topright{display:flex;gap:10px;align-items:center}.lang,.ghost,.primary,.danger{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:9px 13px;font-weight:650;font-size:13px}.primary{background:var(--ink);border-color:var(--ink);color:white}.primary:hover{background:#1e4945}.ghost:hover,.lang:hover{border-color:#91b7ad}.content{max-width:1240px;margin:auto;padding:34px 38px 60px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}.heading{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:25px}.heading h1{font-size:clamp(27px,3vw,39px);letter-spacing:-1.7px;line-height:1.1;margin:7px 0}.heading p{color:var(--muted);margin:7px 0 0;max-width:650px}.actions{display:flex;gap:9px;flex-wrap:wrap}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow)}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-icon{width:31px;height:31px;border-radius:10px;background:var(--blue2);display:grid;place-items:center}.metric{font-size:31px;font-weight:760;letter-spacing:-1.4px;margin:11px 0 2px}.hint{font-size:11px;color:var(--muted)}.layout{grid-template-columns:1.5fr 1fr}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-head h2{font-size:16px;margin:0;letter-spacing:-.3px}.section-head span{font-size:11px;color:var(--muted)}.mapbox{background:#e9efdf;border-radius:12px;overflow:hidden;min-height:300px;position:relative}.mapbox svg{width:100%;height:300px;display:block}.map-label{position:absolute;left:13px;top:12px;background:#ffffffdc;padding:6px 9px;border-radius:7px;font-size:10px;color:#53665e}.point{cursor:pointer}.point circle{stroke:white;stroke-width:3}.point text{font-size:10px;fill:#28443b;font-weight:700}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.feed{display:grid;gap:12px}.feedrow{display:flex;gap:11px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--line)}.feedrow:last-child{border:0;padding:0}.feedicon{width:32px;height:32px;border-radius:10px;background:#f1f4ed;display:grid;place-items:center}.feedrow b{display:block;font-size:13px}.feedrow small{color:var(--muted);font-size:11px}.pill{display:inline-flex;align-items:center;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:750}.operational{background:#e4f3e9;color:#28724f}.attention{background:#fff1d8;color:#91601c}.unavailable{background:#f9e6e1;color:#a44235}.demo{background:#fff3dc;color:#87601c;border:1px solid #efdbb6;padding:11px 14px;border-radius:10px;font-size:12px;margin:18px 0}.demo b{margin-right:5px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:11px;border-bottom:1px solid var(--line)}.table td{padding:13px 11px;border-bottom:1px solid #edf0eb}.table tr:last-child td{border:0}.table td b{display:block}.table td small{color:var(--muted)}.mini{border:0;background:#edf4f0;border-radius:7px;padding:6px 9px;color:#24524a;font-size:11px;font-weight:700}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:750;color:#52645e}.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #147d8318}.field textarea{min-height:75px;resize:vertical}.rowbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}.danger{color:var(--red)}.hidden{display:none!important}.view{display:none}.view.active{display:block}.two{grid-template-columns:1fr 1fr}.result{background:#e9f3ef;border-radius:12px;padding:16px;margin-top:15px}.result strong{font-size:28px;letter-spacing:-1px;display:block}.bar{height:9px;background:#e8eee8;border-radius:20px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--blue);border-radius:20px}.range{width:100%;accent-color:var(--blue)}.priorityrow{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.rank{width:29px;height:29px;border-radius:9px;background:#edf3ef;display:grid;place-items:center;font-weight:800}.score{font-weight:800;color:var(--blue)}.explain{font-size:11px;color:var(--muted)}.empty{text-align:center;padding:35px;color:var(--muted)}.footer{margin-top:35px;color:#83918b;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.modalback{position:fixed;inset:0;background:#102a2a77;display:none;place-items:center;padding:15px;z-index:10}.modalback.open{display:grid}.modal{background:white;border-radius:17px;padding:23px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 25px 80px #0003}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modalhead h2{margin:0;font-size:20px}.close{border:0;background:#eff3ef;border-radius:8px;width:32px;height:32px}.toast{position:fixed;bottom:22px;right:22px;background:#102a2a;color:white;padding:12px 17px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:none}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{padding:13px 16px;gap:12px}.brand{padding:0}.navlabel,.side-note{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.top{height:58px;padding:0 18px}.content{padding:25px 18px 45px}.stats{grid-template-columns:repeat(2,1fr)}.layout,.two{grid-template-columns:1fr}}
+@media(max-width:520px){.heading{display:block}.heading .actions{margin-top:17px}.stats{gap:9px}.card{padding:14px}.metric{font-size:26px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.topright .crumb{display:none}.table{min-width:620px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+ <div class="brand"><div class="mark">≈</div><div><b>BiyoSahan</b><small>Water resilience lab</small></div></div>
+ <div><div class="navlabel" data-en="Workspace" data-so="Goobta shaqada">Workspace</div><nav class="nav">
+  <button class="active" data-view="overview"><span class="ico">◫</span><span data-en="Overview" data-so="Guudmar">Overview</span></button>
+  <button data-view="registry"><span class="ico">⌖</span><span data-en="Water points" data-so="Goobaha biyaha">Water points</span></button>
+  <button data-view="calculator"><span class="ico">⌁</span><span data-en="Stress calculator" data-so="Xisaabiyaha biyaha">Stress calculator</span></button>
+  <button data-view="planner"><span class="ico">↗</span><span data-en="Priority planner" data-so="Qorshaha mudnaanta">Priority planner</span></button>
+  <button data-view="method"><span class="ico">ⓘ</span><span data-en="Method & limits" data-so="Habka iyo xaddidaadaha">Method & limits</span></button>
+ </nav></div>
+ <div class="side-note"><strong>Field note / Xusuusin</strong><span data-en="Good decisions start with honest data. Every sample record is clearly marked." data-so="Go'aanno wanaagsan waxay ka bilowdaan xog sax ah. Diiwaan kasta oo tusaale ah waa la calaamadeeyay.">Good decisions start with honest data. Every sample record is clearly marked.</span></div>
+</aside>
+<main class="main">
+<header class="top"><div class="crumb">BIYOSAHAN <span style="color:#b5c2bb">/</span> <span id="crumb">Overview</span></div><div class="topright"><button class="lang" id="langBtn">SO Soomaali</button><button class="ghost" id="exportBtn">↓ Export CSV</button></div></header>
+<div class="content">
+<section class="view active" id="overview">
+ <div class="heading"><div><div class="eyebrow">Community water intelligence</div><h1 data-en="See the pressure. Prioritize the response." data-so="Ogow baahida. Kala hormari jawaabta.">See the pressure. Prioritize the response.</h1><p data-en="A practical workspace for documenting water-point conditions and making follow-up decisions more transparent." data-so="Goob shaqo oo lagu diiwaangeliyo xaaladda ilaha biyaha laguna caddeeyo go'aannada dabagalka.">A practical workspace for documenting water-point conditions and making follow-up decisions more transparent.</p></div><div class="actions"><button class="ghost" id="goMap">Explore registry</button><button class="primary" id="addTop">＋ Log a water point</button></div></div>
+ <div class="demo"><b>ⓘ DEMO DATA</b><span data-en="The starting locations and readings are illustrative examples, not verified reports or live infrastructure data." data-so="Goobaha iyo cabbirrada bilowga ahi waa tusaalooyin, ma aha warbixinno la xaqiijiyay ama xog toos ah.">The starting locations and readings are illustrative examples, not verified reports or live infrastructure data.</span></div>
+ <div class="grid stats">
+  <div class="card"><div class="stat-top"><span data-en="Recorded points" data-so="Goobaha la diiwaangeliyay">Recorded points</span><span class="stat-icon">⌖</span></div><div class="metric" id="sTotal">—</div><div class="hint" data-en="In this browser's registry" data-so="Diiwaanka browser-kan">In this browser's registry</div></div>
+  <div class="card"><div class="stat-top"><span data-en="Operational" data-so="Shaqaynaya">Operational</span><span class="stat-icon">✓</span></div><div class="metric" id="sOk">—</div><div class="hint" data-en="Marked operational" data-so="Lagu calaamadeeyay inay shaqeeyaan">Marked operational</div></div>
+  <div class="card"><div class="stat-top"><span data-en="Needs attention" data-so="U baahan fiiro">Needs attention</span><span class="stat-icon">!</span></div><div class="metric" id="sWarn">—</div><div class="hint" data-en="Follow-up recommended" data-so="Dabagal ayaa lagu talinayaa">Follow-up recommended</div></div>
+  <div class="card"><div class="stat-top"><span data-en="People served*" data-so="Dadka adeegga hela*">People served*</span><span class="stat-icon">♙</span></div><div class="metric" id="sPeople">—</div><div class="hint" data-en="Estimated sum entered by users" data-so="Wadarta qiyaasta ay isticmaalayaashu geliyeen">Estimated sum entered by users</div></div>
+ </div>
+ <div class="grid layout">
+  <div class="card"><div class="section-head"><h2 data-en="Water-point landscape" data-so="Muuqaalka goobaha biyaha">Water-point landscape</h2><span>SCHEMATIC VIEW</span></div>
+   <div class="mapbox"><div class="map-label">Illustrative layout · not a navigational map</div>
+    <svg viewBox="0 0 620 300" role="img" aria-label="Schematic illustration of Somaliland with sample water point markers">
+     <path d="M62 83 L125 48 203 58 264 31 337 52 390 38 453 67 528 81 574 127 548 176 487 190 439 228 370 216 313 244 245 225 192 243 133 208 86 173 48 126Z" fill="#d6e2ce" stroke="#a7bba9" stroke-width="2"/>
+     <path d="M95 102 Q160 130 218 95 T342 104 T520 117 M124 184 Q210 148 292 177 T465 169" fill="none" stroke="#bdcdbb" stroke-width="1.5" stroke-dasharray="4 6"/>
+     <text x="250" y="145" fill="#7c9687" font-size="15" font-weight="700" letter-spacing="3">SOMALILAND</text>
+     <g id="mapPoints"></g>
+    </svg>
+   </div><div class="legend"><span><i class="dot" style="background:#2d8765"></i>Operational</span><span><i class="dot" style="background:#d69b3d"></i>Needs attention</span><span><i class="dot" style="background:#bd594a"></i>Unavailable</span></div>
+  </div>
+  <div class="card"><div class="section-head"><h2 data-en="Follow-up signals" data-so="Calaamadaha dabagalka">Follow-up signals</h2><span>LIVE FROM YOUR RECORDS</span></div><div class="feed" id="signals"></div></div>
+ </div>
+ <div class="footer"><span>BIYOSAHAN · A community water resilience concept</span><span>*User-entered estimates; not independently verified.</span></div>
+</section>
+
+<section class="view" id="registry">
+ <div class="heading"><div><div class="eyebrow">Field registry</div><h1 data-en="Water points" data-so="Goobaha biyaha">Water points</h1><p data-en="Keep a clear record of what is known, when it was checked, and what needs attention." data-so="Diiwaangeli xogta la hayo, waqtiga la hubiyay, iyo waxa u baahan dabagal.">Keep a clear record of what is known, when it was checked, and what needs attention.</p></div><div class="actions"><button class="primary" id="addBtn">＋ Add record</button></div></div>
+ <div class="demo"><b>LOCAL-FIRST</b><span data-en="Records are saved in this browser only. Export a CSV to back them up or share them." data-so="Diiwaanada waxaa lagu kaydiyaa browser-kan oo keliya. CSV u dhoofi si aad u kaydsato ama ula wadaagto.">Records are saved in this browser only. Export a CSV to back them up or share them.</span></div>
+ <div class="card"><div class="section-head"><h2>Registry</h2><div class="actions"><input id="search" placeholder="Search records…" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:170px"><select id="filter" style="padding:8px;border:1px solid var(--line);border-radius:8px"><option value="all">All statuses</option><option value="Operational">Operational</option><option value="Needs attention">Needs attention</option><option value="Unavailable">Unavailable</option></select></div></div><div class="tablewrap"><table class="table"><thead><tr><th>Water point</th><th>Region / district</th><th>Status</th><th>Last checked</th><th>People served</th><th></th></tr></thead><tbody id="records"></tbody></table></div><div class="empty hidden" id="noRecords">No records match this filter. Add a water point or change your search.</div></div>
+ <div class="footer"><span>Data stays on this device until exported.</span><button class="danger" id="resetBtn">Reset demo records</button></div>
+</section>
+
+<section class="view" id="calculator">
+ <div class="heading"><div><div class="eyebrow">Supply estimation</div><h1 data-en="Water stress snapshot" data-so="Sawirka cadaadiska biyaha">Water stress snapshot</h1><p data-en="A simple arithmetic tool to turn supply and demand estimates into understandable planning signals." data-so="Qalab xisaabeed fudud oo qiyaasaha sahayda iyo baahida u beddelaya xog qorsheyn oo la fahmi karo.">A simple arithmetic tool to turn supply and demand estimates into understandable planning signals.</p></div></div>
+ <div class="grid two"><div class="card"><div class="section-head"><h2>Enter estimates</h2><span>YOUR INPUTS</span></div><div class="formgrid">
+  <div class="field full"><label>Available water (litres)</label><input type="number" id="water" min="0" value="12000"></div>
+  <div class="field"><label>Estimated daily demand (litres)</label><input type="number" id="demand" min="0" value="3000"></div>
+  <div class="field"><label>Population served (people)</label><input type="number" id="population" min="1" value="250"></div>
+ </div><div class="rowbtn"><button class="primary" id="calcBtn">Calculate snapshot</button></div></div>
+ <div class="card"><div class="section-head"><h2>Planning snapshot</h2><span>ESTIMATE ONLY</span></div><div class="result"><span class="hint">Estimated supply coverage</span><strong id="days">4.0 days</strong><span class="hint" id="daysText">Available supply divided by estimated daily demand.</span></div><div style="margin-top:18px"><div class="stat-top"><span>Supply per person per day</span><b id="perPerson">12 L</b></div><div class="bar"><i id="personBar" style="width:48%"></i></div><div class="hint">Compared with a configurable 25 L/person/day planning reference. This is not a universal standard.</div></div><div class="demo" style="margin-top:18px">This calculator does not measure water quality, access equity, seasonal recharge, or official drought severity.</div></div></div>
+</section>
+
+<section class="view" id="planner">
+ <div class="heading"><div><div class="eyebrow">Transparent decision support</div><h1 data-en="Priority planner" data-so="Qorshaha mudnaanta">Priority planner</h1><p data-en="A transparent ranking to help decide which recorded points may deserve a follow-up first. Change the weights and inspect the reasons." data-so="Kala hormarin cad oo kaa caawinaysa go'aaminta goobaha u baahan dabagalka koowaad. Beddel miisaanka oo eeg sababaha.">A transparent ranking to help decide which recorded points may deserve a follow-up first. Change the weights and inspect the reasons.</p></div></div>
+ <div class="grid layout"><div class="card"><div class="section-head"><h2>Suggested follow-up order</h2><span>BASED ON YOUR REGISTRY</span></div><div id="ranking"></div></div>
+ <div class="card"><div class="section-head"><h2>Scoring weights</h2><span>ADJUSTABLE</span></div><div class="field"><label>Status severity <b id="w1v">50%</b></label><input class="range" id="w1" type="range" min="0" max="100" value="50"></div><div class="field" style="margin-top:20px"><label>Time since last check <b id="w2v">30%</b></label><input class="range" id="w2" type="range" min="0" max="100" value="30"></div><div class="field" style="margin-top:20px"><label>Estimated people served <b id="w3v">20%</b></label><input class="range" id="w3" type="range" min="0" max="100" value="20"></div><div class="demo" style="margin-top:22px">Score = weighted status severity + days since last check + estimated people served. Each factor is normalized to 0–100. This is a planning aid, not an official risk assessment.</div><button class="ghost" id="weightsReset">Reset weights</button></div></div>
+</section>
+
+<section class="view" id="method">
+ <div class="heading"><div><div class="eyebrow">Trust before technology</div><h1 data-en="Method, privacy & limits" data-so="Habka, asturnaanta iyo xaddidaadaha">Method, privacy & limits</h1><p data-en="A useful tool should make its assumptions visible. Here is what BiyoSahan does—and does not—claim." data-so="Qalab waxtar leh waa inuu muujiyo malo-awaalkiisa. Halkan waxaa ku qoran waxa BiyoSahan sameeyo iyo waxa uusan sheeganayn.">A useful tool should make its assumptions visible. Here is what BiyoSahan does—and does not—claim.</p></div></div>
+ <div class="grid two">
+  <div class="card"><h2>What it does</h2><p>• Stores water-point records in the current browser.<br>• Calculates supply coverage from user-entered estimates.<br>• Ranks follow-up candidates using visible, adjustable weights.<br>• Exports records to CSV for backup and sharing.</p></div>
+  <div class="card"><h2>What it does not do</h2><p>• It does not provide live sensor readings or live rainfall data.<br>• Sample locations and values are illustrative, not verified field reports.<br>• The priority score is not an official drought index.<br>• It does not test water quality or guarantee safe water.</p></div>
+  <div class="card"><h2>Transparent priority formula</h2><p><b>Status severity:</b> Operational = 10, Needs attention = 65, Unavailable = 100.<br><b>Time:</b> Days since last check, capped at 30 days and normalized to 100.<br><b>People served:</b> Estimated number, normalized against the largest record in the current registry.<br><br>Weights are adjustable. The score helps organize follow-up; a human should review the context.</p></div>
+  <div class="card"><h2>Privacy & future work</h2><p>Records remain in local browser storage unless the user exports them. No account is required. A future field deployment should add consent, verified sources, secure synchronization, data stewardship, and authoritative environmental datasets.</p></div>
+ </div>
+ <div class="demo"><b>DESIGN PRINCIPLE</b> No fabricated live data. No hidden scoring. No claims that exceed the evidence.</div>
+</section>
+</div></main></div>
+<div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Add water point</h2><button class="close" id="closeModal">×</button></div><form id="recordForm"><input type="hidden" id="editId"><div class="formgrid">
+ <div class="field full"><label for="name">Water point name *</label><input id="name" required maxlength="70"></div>
+ <div class="field"><label for="region">Region *</label><input id="region" required maxlength="50"></div>
+ <div class="field"><label for="district">District / locality</label><input id="district" maxlength="50"></div>
+ <div class="field"><label for="type">Type</label><select id="type"><option>Borehole</option><option>Water kiosk</option><option>Well</option><option>Storage tank</option><option>Other</option></select></div>
+ <div class="field"><label for="status">Status</label><select id="status"><option>Operational</option><option>Needs attention</option><option>Unavailable</option></select></div>
+ <div class="field"><label for="checked">Last checked</label><input type="date" id="checked" required></div>
+ <div class="field"><label for="people">Estimated people served</label><input type="number" id="people" min="0" value="0"></div>
+ <div class="field"><label for="capacity">Estimated capacity (litres)</label><input type="number" id="capacity" min="0" value="0"></div>
+ <div class="field full"><label for="notes">Field notes</label><textarea id="notes" maxlength="400" placeholder="What was observed? Who reported it?"></textarea></div>
+ </div><div class="rowbtn"><button type="button" class="ghost" id="cancelModal">Cancel</button><button class="primary" type="submit">Save record</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='biyosahan.records.v1';
+const seed=[
+{id:'p1',name:'Sample borehole A',region:'Maroodi Jeex',district:'Illustrative locality 01',type:'Borehole',status:'Operational',checked:daysAgo(2),people:420,capacity:18000,notes:'Illustrative sample record only.',demo:true,x:235,y:105},
+{id:'p2',name:'Sample water kiosk B',region:'Togdheer',district:'Illustrative locality 02',type:'Water kiosk',status:'Needs attention',checked:daysAgo(12),people:680,capacity:9000,notes:'Illustrative sample record only.',demo:true,x:365,y:165},
+{id:'p3',name:'Sample community well C',region:'Awdal',district:'Illustrative locality 03',type:'Well',status:'Unavailable',checked:daysAgo(21),people:190,capacity:0,notes:'Illustrative sample record only.',demo:true,x:155,y:105},
+{id:'p4',name:'Sample storage tank D',region:'Sanaag',district:'Illustrative locality 04',type:'Storage tank',status:'Operational',checked:daysAgo(5),people:310,capacity:12000,notes:'Illustrative sample record only.',demo:true,x:450,y:110},
+{id:'p5',name:'Sample borehole E',region:'Sool',district:'Illustrative locality 05',type:'Borehole',status:'Needs attention',checked:daysAgo(16),people:540,capacity:6000,notes:'Illustrative sample record only.',demo:true,x:420,y:195}
+];
+function daysAgo(n){let d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)}
+let records;
+try{let saved=JSON.parse(localStorage.getItem(KEY));records=Array.isArray(saved)?saved:seed}catch(e){records=seed}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const daysSince=d=>Math.max(0,Math.floor((new Date(new Date().toDateString())-new Date(d+'T00:00:00'))/86400000));
+function save(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function badge(s){let c=s==='Operational'?'operational':s==='Needs attention'?'attention':'unavailable';return `<span class="pill ${c}">${esc(s)}</span>`}
+function render(){
+ $('sTotal').textContent=records.length;$('sOk').textContent=records.filter(r=>r.status==='Operational').length;$('sWarn').textContent=records.filter(r=>r.status!=='Operational').length;$('sPeople').textContent=records.reduce((a,r)=>a+(+r.people||0),0).toLocaleString();
+ renderTable();renderSignals();renderMap();renderPlanner();calc();
+}
+function renderTable(){
+ let q=$('search').value.toLowerCase(),f=$('filter').value;
+ let list=records.filter(r=>(f==='all'||r.status===f)&&[r.name,r.region,r.district,r.type].join(' ').toLowerCase().includes(q));
+ $('records').innerHTML=list.map(r=>`<tr><td><b>${esc(r.name)}</b><small>${esc(r.type)} ${r.demo?'<span class="pill" style="background:#fff3dc;color:#87601c">DEMO</span>':''}</small></td><td>${esc(r.region)}<small>${esc(r.district||'')}</small></td><td>${badge(r.status)}</td><td>${esc(r.checked)}</td><td>${(+r.people||0).toLocaleString()}</td><td><button class="mini" onclick="editRecord('${r.id}')">Edit</button></td></tr>`).join('');
+ $('noRecords').classList.toggle('hidden',list.length!==0);
+}
+function renderSignals(){
+ let sorted=[...records].sort((a,b)=>score(b)-score(a)).slice(0,4);
+ $('signals').innerHTML=sorted.length?sorted.map(r=>`<div class="feedrow"><div class="feedicon">${r.status==='Unavailable'?'!':r.status==='Needs attention'?'◷':'✓'}</div><div><b>${esc(r.name)}</b><small>${esc(r.region)} · ${daysSince(r.checked)} days since check · ${esc(r.status)}</small></div></div>`).join(''):'<div class="empty">No records yet.</div>';
+}
+function renderMap(){
+ const colors={'Operational':'#2d8765','Needs attention':'#d69b3d','Unavailable':'#bd594a'};
+ $('mapPoints').innerHTML=records.map((r,i)=>{let x=Number.isFinite(+r.x)?r.x:100+(i*71)%420,y=Number.isFinite(+r.y)?r.y:80+(i*43)%140;return `<g class="point" tabindex="0" role="button" aria-label="${esc(r.name)}" onclick="toast('${esc(r.name)} — ${esc(r.status)}')"><circle cx="${x}" cy="${y}" r="8" fill="${colors[r.status]||'#147d83'}"/><circle cx="${x}" cy="${y}" r="14" fill="none" stroke="${colors[r.status]||'#147d83'}" opacity=".25"/></g>`}).join('');
+}
+function score(r){
+ const status={'Operational':10,'Needs attention':65,'Unavailable':100}[r.status]||0;
+ const time=Math.min(100,daysSince(r.checked)/30*100);
+ const max=Math.max(1,...records.map(x=>+x.people||0));
+ const people=(+r.people||0)/max*100;
+ return status*.5+time*.3+people*.2;
+}
+function renderPlanner(){
+ let w1=+$('w1').value,w2=+$('w2').value,w3=+$('w3').value,sum=w1+w2+w3||1;
+ $('w1v').textContent=w1+'%';$('w2v').textContent=w2+'%';$('w3v').textContent=w3+'%';
+ let max=Math.max(1,...records.map(x=>+x.people||0));
+ let list=records.map(r=>{let s={'Operational':10,'Needs attention':65,'Unavailable':100}[r.status]||0,t=Math.min(100,daysSince(r.checked)/30*100),p=(+r.people||0)/max*100;return {...r,rank:(s*w1+t*w2+p*w3)/sum,parts:[s,t,p]}}).sort((a,b)=>b.rank-a.rank);
+ $('ranking').innerHTML=list.length?list.map((r,i)=>`<div class="priorityrow"><div class="rank">${i+1}</div><div><b>${esc(r.name)}</b><div class="explain">${esc(r.region)} · Status ${r.parts[0].toFixed(0)} / Time ${r.parts[1].toFixed(0)} / People ${r.parts[2].toFixed(0)}</div><div class="explain">${daysSince(r.checked)} days since last check · ${esc(r.status)}</div></div><div class="score">${r.rank.toFixed(0)}<small style="display:block;font-size:9px;color:#80928a;text-align:right">/100</small></div></div>`).join(''):'<div class="empty">Add records to create a priority list.</div>';
+}
+function calc(){
+ let w=Math.max(0,+$('water').value||0),d=Math.max(0,+$('demand').value||0),p=Math.max(0,+$('population').value||0);
+ $('days').textContent=(d>0?(w/d).toFixed(1):'—')+' days';
+ $('daysText').textContent=d>0?'Available supply divided by estimated daily demand.':'Enter a daily demand greater than zero.';
+ let pp=p>0&&d>0?d/p:0;$('perPerson').textContent=pp?pp.toFixed(1)+' L':'—';$('personBar').style.width=Math.min(100,pp/25*100)+'%';
+}
+function openModal(r){
+ $('recordForm').reset();$('editId').value=r?.id||'';$('modalTitle').textContent=r?'Edit water point':'Add water point';
+ $('name').value=r?.name||'';$('region').value=r?.region||'';$('district').value=r?.district||'';$('type').value=r?.type||'Borehole';$('status').value=r?.status||'Operational';$('checked').value=r?.checked||new Date().toISOString().slice(0,10);$('people').value=r?.people??0;$('capacity').value=r?.capacity??0;$('notes').value=r?.notes||'';
+ $('modal').classList.add('open');
+}
+function closeModal(){$('modal').classList.remove('open')}
+window.editRecord=id=>{let r=records.find(x=>x.id===id);if(r)openModal(r)};
+$('recordForm').addEventListener('submit',e=>{
+ e.preventDefault();let id=$('editId').value,old=records.find(r=>r.id===id);
+ let r={...(old||{}),id:id||'r'+Date.now(),name:$('name').value.trim(),region:$('region').value.trim(),district:$('district').value.trim(),type:$('type').value,status:$('status').value,checked:$('checked').value,people:Math.max(0,+$('people').value||0),capacity:Math.max(0,+$('capacity').value||0),notes:$('notes').value.trim(),demo:false};
+ if(!r.name||!r.region||!r.checked)return;
+ if(old)records=records.map(x=>x.id===id?r:x);else records.unshift(r);
+ save();closeModal();toast(old?'Record updated':'Water point recorded');
+});
+$('addBtn').onclick=$('addTop').onclick=()=>openModal();$('closeModal').onclick=$('cancelModal').onclick=closeModal;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+$('search').addEventListener('input',renderTable);$('filter').onchange=renderTable;
+$('exportBtn').onclick=()=>{
+ const cols=['name','region','district','type','status','checked','people','capacity','notes','demo'];
+ const csv=[cols.join(','),...records.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='biyosahan-water-points.csv';a.click();URL.revokeObjectURL(a.href);toast('CSV exported');
+};
+$('resetBtn').onclick=()=>{if(confirm('Replace your current records with the illustrative demo records? This cannot be undone unless you exported a backup.')){records=seed.map(x=>({...x}));save();toast('Demo records restored')}};
+$('calcBtn').onclick=calc;['water','demand','population'].forEach(id=>$(id).addEventListener('input',calc));
+['w1','w2','w3'].forEach(id=>$(id).addEventListener('input',renderPlanner));
+$('weightsReset').onclick=()=>{$('w1').value=50;$('w2').value=30;$('w3').value=20;renderPlanner()};
+function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('crumb').textContent=({overview:'Overview',registry:'Water points',calculator:'Stress calculator',planner:'Priority planner',method:'Method & limits'})[v];window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));$('goMap').onclick=()=>go('registry');
+let lang=localStorage.getItem('biyosahan.lang')||'en';
+function setLang(l){lang=l;localStorage.setItem('biyosahan.lang',l);document.documentElement.lang=l;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[l]);$('langBtn').textContent=l==='en'?'SO Soomaali':'EN English'}
+$('langBtn').onclick=()=>setLang(lang==='en'?'so':'en');
+render();setLang(lang);
+</script></body></html>

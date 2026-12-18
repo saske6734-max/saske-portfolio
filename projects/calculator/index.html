@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick Calculator</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1020;color:#edf2ff;font:16px system-ui}.box{width:min(330px,88vw);padding:25px;background:#151f36;border:1px solid #34415d;border-radius:18px}input{width:100%;padding:15px 0;background:#0b1020;border:1px solid #34415d;border-radius:9px;color:white;font-size:24px;text-align:right} .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}button{padding:17px 5px;border:0;border-radius:8px;background:#263653;color:white;font-size:18px}button.op{background:#596bb4}a{display:block;margin-top:20px;color:#929fff}
+</style></head><body><main class="box"><h2>Quick Calculator</h2><input id="screen" readonly value="0"><div class="keys" id="keys"></div><a href="../../">← Back to portfolio</a></main>
+<script>
+const screen=document.getElementById('screen');let expression='';
+const keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','C','+','='];
+keys.forEach(k=>{let b=document.createElement('button');b.textContent=k;if('÷×−+'.includes(k))b.className='op';b.onclick=()=>press(k);document.getElementById('keys').appendChild(b)});
+function press(k){if(k==='C'){expression='';screen.value='0';return}if(k==='='){try{let safe=expression.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!/^[0-9+*/.() -]+$/.test(safe))throw Error();let result=Function('"use strict";return ('+safe+')')();if(!Number.isFinite(result))throw Error();screen.value=String(Number(result.toFixed(8)));expression=screen.value}catch{screen.value='Error';expression=''}return}expression+=k;screen.value=expression}
+</script></body></html>

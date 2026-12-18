@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Saske | Creative Developer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#edf2ff;font:16px/1.6 system-ui,sans-serif}a{color:inherit;text-decoration:none}.wrap{max-width:1050px;margin:auto;padding:25px}.nav{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29344c;padding:12px 0}.logo{font-weight:900;letter-spacing:3px}.logo span{color:#75e0c0}nav{display:flex;gap:22px;color:#aab5ce;font-size:14px}.hero{padding:100px 0 75px}.tag{color:#75e0c0;text-transform:uppercase;letter-spacing:3px;font-size:12px;font-weight:bold}.hero h1{font-size:clamp(42px,8vw,76px);line-height:1.08;letter-spacing:-3px;margin:20px 0}.hero h1 span{color:#929fff}.hero p{color:#aab5ce;max-width:650px;font-size:18px}.btn{display:inline-block;padding:12px 19px;background:#929fff;color:#10152a;border-radius:10px;font-weight:700;margin:15px 8px 0 0}.btn.alt{background:#18233a;color:#edf2ff;border:1px solid #34415d}.section{padding:35px 0}.section h2{font-size:27px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:17px}.card{background:#131d32;border:1px solid #293650;border-radius:16px;padding:23px;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#929fff}.card small{color:#75e0c0;letter-spacing:1px}.card h3{margin:10px 0}.card p,.muted{color:#aab5ce}.card a{color:#929fff;font-weight:bold}.about{max-width:700px;color:#aab5ce}.footer{border-top:1px solid #29344c;margin-top:55px;padding:25px 0;color:#aab5ce;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="nav"><a class="logo" href="#">SASKE<span>.</span></a><nav><a href="#work">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav></header>
+<main>
+<section class="hero">
+<div class="tag">Independent learner · Creative technology</div>
+<h1>Ideas become<br><span>working projects.</span></h1>
+<p>I'm Saske, an aspiring developer exploring software engineering, artificial intelligence, and interactive digital experiences. I learn by building, testing, and improving.</p>
+<a class="btn" href="#work">Explore projects ↓</a>
+<a class="btn alt" href="https://github.com/saske6734-max">GitHub ↗</a>
+</section>
+<section class="section" id="work">
+<div class="tag">Selected experiments</div><h2>Projects & experiments</h2>
+<div class="grid">
+<article class="card"><small>01 · PRODUCTIVITY</small><h3>Focus Timer</h3><p>A simple focus timer with start, pause, and reset controls.</p><a href="projects/focus-timer/">Open project →</a></article>
+<article class="card"><small>02 · JAVASCRIPT</small><h3>Quick Calculator</h3><p>A clean calculator for everyday arithmetic.</p><a href="projects/calculator/">Open project →</a></article>
+<article class="card"><small>03 · LEARNING</small><h3>Knowledge Quiz</h3><p>A short interactive quiz with instant feedback and scoring.</p><a href="projects/knowledge-quiz/">Open project →</a></article>
+<article class="card"><small>04 · AI · ANDROID</small><h3>Local AI Assistant</h3><p>An ongoing experiment exploring local language-model inference on Android with Kotlin and llama.cpp.</p><span class="muted">Work in progress</span></article>
+</div>
+</section>
+<section class="section" id="about"><div class="tag">A little about me</div><h2>Curiosity is my starting point.</h2><p class="about">I am interested in programming, local AI, interface design, and creative technology. My approach is simple: build small things, understand how they work, document the process, and improve them.</p></section>
+<section class="section" id="contact"><div class="tag">Find me online</div><h2>Let's build something useful.</h2><p class="muted">Explore my code and follow my progress on GitHub.</p><a class="btn" href="https://github.com/saske6734-max">Visit GitHub ↗</a></section>
+</main>
+<footer class="footer">© <span id="year"></span> Saske · Built with HTML, CSS & JavaScript.</footer>
+</div>
+<script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+</body>
+</html>

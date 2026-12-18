@@ -87,6 +87,9 @@
  <div class="field full"><label for="name">Water point name *</label><input id="name" required maxlength="70"></div>
  <div class="field"><label for="region">Region *</label><input id="region" required maxlength="50"></div>
  <div class="field"><label for="district">District / locality</label><input id="district" maxlength="50"></div>
+ <div class="field"><label for="latitude">Latitude (optional)</label><input id="latitude" type="number" step="any" min="-90" max="90" placeholder="e.g. 9.56"></div>
+ <div class="field"><label for="longitude">Longitude (optional)</label><input id="longitude" type="number" step="any" min="-180" max="180" placeholder="e.g. 44.06"></div>
+ <div class="field full"><small>Enter both coordinates together. User-entered coordinates are not independently verified.</small></div>
  <div class="field"><label for="type">Type</label><select id="type"><option>Borehole</option><option>Water kiosk</option><option>Well</option><option>Storage tank</option><option>Other</option></select></div>
  <div class="field"><label for="status">Status</label><select id="status"><option>Operational</option><option>Needs attention</option><option>Unavailable</option></select></div>
  <div class="field"><label for="checked">Last checked</label><input type="date" id="checked" required></div>
@@ -168,7 +171,8 @@ function renderMap(){
  };
 
  records.forEach(r=>{
-  const center=regionCenters[r.region];
+  const hasCoordinates=Number.isFinite(Number(r.lat))&&r.lat!==null&&r.lat!==''&&Number.isFinite(Number(r.lon))&&r.lon!==null&&r.lon!=='';
+  const center=hasCoordinates?[Number(r.lat),Number(r.lon)]:regionCenters[r.region];
   if(!center)return;
 
   const marker=L.circleMarker(center,{
@@ -183,7 +187,9 @@ function renderMap(){
    '<strong>'+esc(r.name)+'</strong><br>'+
    esc(r.region)+'<br>'+
    badge(r.status)+'<br>'+
-   '<small>Approximate region marker only — not a verified water-point location.</small>'
+   (hasCoordinates
+    ?'<small>User-entered coordinates — not independently verified.</small>'
+    :'<small>Approximate region marker only — not a verified water-point location.</small>')
   );
  });
 
@@ -211,23 +217,48 @@ function calc(){
 }
 function openModal(r){
  $('recordForm').reset();$('editId').value=r?.id||'';$('modalTitle').textContent=r?'Edit water point':'Add water point';
- $('name').value=r?.name||'';$('region').value=r?.region||'';$('district').value=r?.district||'';$('type').value=r?.type||'Borehole';$('status').value=r?.status||'Operational';$('checked').value=r?.checked||new Date().toISOString().slice(0,10);$('people').value=r?.people??0;$('capacity').value=r?.capacity??0;$('notes').value=r?.notes||'';
+ $('name').value=r?.name||'';$('region').value=r?.region||'';$('district').value=r?.district||'';$('latitude').value=r?.lat??'';$('longitude').value=r?.lon??'';$('type').value=r?.type||'Borehole';$('status').value=r?.status||'Operational';$('checked').value=r?.checked||new Date().toISOString().slice(0,10);$('people').value=r?.people??0;$('capacity').value=r?.capacity??0;$('notes').value=r?.notes||'';
  $('modal').classList.add('open');
 }
 function closeModal(){$('modal').classList.remove('open')}
 window.editRecord=id=>{let r=records.find(x=>x.id===id);if(r)openModal(r)};
 $('recordForm').addEventListener('submit',e=>{
- e.preventDefault();let id=$('editId').value,old=records.find(r=>r.id===id);
- let r={...(old||{}),id:id||'r'+Date.now(),name:$('name').value.trim(),region:$('region').value.trim(),district:$('district').value.trim(),type:$('type').value,status:$('status').value,checked:$('checked').value,people:Math.max(0,+$('people').value||0),capacity:Math.max(0,+$('capacity').value||0),notes:$('notes').value.trim(),demo:false};
+ e.preventDefault();
+
+ let latRaw=$('latitude').value.trim();
+ let lonRaw=$('longitude').value.trim();
+
+ if((latRaw==='')!==(lonRaw==='')){
+  toast('Enter both latitude and longitude, or leave both empty.');
+  return;
+ }
+
+ let lat=latRaw===''?null:Number(latRaw);
+ let lon=lonRaw===''?null:Number(lonRaw);
+
+ if(lat!==null&&(!Number.isFinite(lat)||lat < -90||lat > 90)){
+  toast('Latitude must be between -90 and 90.');
+  return;
+ }
+
+ if(lon!==null&&(!Number.isFinite(lon)||lon < -180||lon > 180)){
+  toast('Longitude must be between -180 and 180.');
+  return;
+ }
+
+ let id=$('editId').value,old=records.find(r=>r.id===id);
+ let r={...(old||{}),id:id||'r'+Date.now(),name:$('name').value.trim(),region:$('region').value.trim(),district:$('district').value.trim(),lat,lon,type:$('type').value,status:$('status').value,checked:$('checked').value,people:Math.max(0,+$('people').value||0),capacity:Math.max(0,+$('capacity').value||0),notes:$('notes').value.trim(),demo:false};
+
  if(!r.name||!r.region||!r.checked)return;
  if(old)records=records.map(x=>x.id===id?r:x);else records.unshift(r);
+
  save();closeModal();toast(old?'Record updated':'Water point recorded');
 });
 $('addBtn').onclick=$('addTop').onclick=()=>openModal();$('closeModal').onclick=$('cancelModal').onclick=closeModal;
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
 $('search').addEventListener('input',renderTable);$('filter').onchange=renderTable;
 $('exportBtn').onclick=()=>{
- const cols=['name','region','district','type','status','checked','people','capacity','notes','demo'];
+ const cols=['name','region','district','lat','lon','type','status','checked','people','capacity','notes','demo'];
  const csv=[cols.join(','),...records.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='biyosahan-water-points.csv';a.click();URL.revokeObjectURL(a.href);toast('CSV exported');
 };

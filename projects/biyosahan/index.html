@@ -96,6 +96,11 @@
  <div class="field"><label for="people">Estimated people served</label><input type="number" id="people" min="0" value="0"></div>
  <div class="field"><label for="capacity">Estimated capacity (litres)</label><input type="number" id="capacity" min="0" value="0"></div>
  <div class="field full"><label for="notes">Field notes</label><textarea id="notes" maxlength="400" placeholder="What was observed? Who reported it?"></textarea></div>
+ <div class="field"><label for="source">Data source</label><select id="source"><option>Not specified</option><option>Field observation</option><option>Community report</option><option>Organization report</option><option>Government report</option><option>Other</option></select></div>
+ <div class="field"><label for="reportedBy">Reported by</label><input id="reportedBy" maxlength="80" placeholder="Name or organization"></div>
+ <div class="field"><label for="verification">Verification status</label><select id="verification"><option>Unverified</option><option>Desk reviewed</option><option>Field verified</option></select></div>
+ <div class="field"><label for="verifiedDate">Verification date</label><input type="date" id="verifiedDate"></div>
+ <div class="field full"><small>Verification status is entered by the user. BiyoSahan does not independently verify reports.</small></div>
  </div><div class="rowbtn"><button type="button" class="ghost" id="cancelModal">Cancel</button><button class="primary" type="submit">Save record</button></div></form></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -124,7 +129,7 @@ function render(){
 function renderTable(){
  let q=$('search').value.toLowerCase(),f=$('filter').value;
  let list=records.filter(r=>(f==='all'||r.status===f)&&[r.name,r.region,r.district,r.type].join(' ').toLowerCase().includes(q));
- $('records').innerHTML=list.map(r=>`<tr><td><b>${esc(r.name)}</b><small>${esc(r.type)} ${r.demo?'<span class="pill" style="background:#fff3dc;color:#87601c">DEMO</span>':''}</small></td><td>${esc(r.region)}<small>${esc(r.district||'')}</small></td><td>${badge(r.status)}</td><td>${esc(r.checked)}</td><td>${(+r.people||0).toLocaleString()}</td><td><button class="mini" onclick="editRecord('${r.id}')">Edit</button></td></tr>`).join('');
+ $('records').innerHTML=list.map(r=>`<tr><td><b>${esc(r.name)}</b><small>${esc(r.type)} ${r.demo?'<span class="pill" style="background:#fff3dc;color:#87601c">DEMO</span>':''}<br>Verification: ${esc(r.verification||'Unverified')}</small></td><td>${esc(r.region)}<small>${esc(r.district||'')}</small></td><td>${badge(r.status)}</td><td>${esc(r.checked)}</td><td>${(+r.people||0).toLocaleString()}</td><td><button class="mini" onclick="editRecord('${r.id}')">Edit</button></td></tr>`).join('');
  $('noRecords').classList.toggle('hidden',list.length!==0);
 }
 function renderSignals(){
@@ -217,7 +222,7 @@ function calc(){
 }
 function openModal(r){
  $('recordForm').reset();$('editId').value=r?.id||'';$('modalTitle').textContent=r?'Edit water point':'Add water point';
- $('name').value=r?.name||'';$('region').value=r?.region||'';$('district').value=r?.district||'';$('latitude').value=r?.lat??'';$('longitude').value=r?.lon??'';$('type').value=r?.type||'Borehole';$('status').value=r?.status||'Operational';$('checked').value=r?.checked||new Date().toISOString().slice(0,10);$('people').value=r?.people??0;$('capacity').value=r?.capacity??0;$('notes').value=r?.notes||'';
+ $('name').value=r?.name||'';$('region').value=r?.region||'';$('district').value=r?.district||'';$('latitude').value=r?.lat??'';$('longitude').value=r?.lon??'';$('source').value=r?.source||'Not specified';$('reportedBy').value=r?.reportedBy||'';$('verification').value=r?.verification||'Unverified';$('verifiedDate').value=r?.verifiedDate||'';$('type').value=r?.type||'Borehole';$('status').value=r?.status||'Operational';$('checked').value=r?.checked||new Date().toISOString().slice(0,10);$('people').value=r?.people??0;$('capacity').value=r?.capacity??0;$('notes').value=r?.notes||'';
  $('modal').classList.add('open');
 }
 function closeModal(){$('modal').classList.remove('open')}
@@ -247,7 +252,7 @@ $('recordForm').addEventListener('submit',e=>{
  }
 
  let id=$('editId').value,old=records.find(r=>r.id===id);
- let r={...(old||{}),id:id||'r'+Date.now(),name:$('name').value.trim(),region:$('region').value.trim(),district:$('district').value.trim(),lat,lon,type:$('type').value,status:$('status').value,checked:$('checked').value,people:Math.max(0,+$('people').value||0),capacity:Math.max(0,+$('capacity').value||0),notes:$('notes').value.trim(),demo:false};
+ let r={...(old||{}),id:id||'r'+Date.now(),name:$('name').value.trim(),region:$('region').value.trim(),district:$('district').value.trim(),lat,lon,source:$('source').value,reportedBy:$('reportedBy').value.trim(),verification:$('verification').value,verifiedDate:$('verifiedDate').value,type:$('type').value,status:$('status').value,checked:$('checked').value,people:Math.max(0,+$('people').value||0),capacity:Math.max(0,+$('capacity').value||0),notes:$('notes').value.trim(),demo:false};
 
  if(!r.name||!r.region||!r.checked)return;
  if(old)records=records.map(x=>x.id===id?r:x);else records.unshift(r);
@@ -258,7 +263,7 @@ $('addBtn').onclick=$('addTop').onclick=()=>openModal();$('closeModal').onclick=
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
 $('search').addEventListener('input',renderTable);$('filter').onchange=renderTable;
 $('exportBtn').onclick=()=>{
- const cols=['name','region','district','lat','lon','type','status','checked','people','capacity','notes','demo'];
+ const cols=['name','region','district','lat','lon','type','status','checked','people','capacity','notes','source','reportedBy','verification','verifiedDate','demo'];
  const csv=[cols.join(','),...records.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='biyosahan-water-points.csv';a.click();URL.revokeObjectURL(a.href);toast('CSV exported');
 };
